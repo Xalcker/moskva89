@@ -1,0 +1,6 @@
+# Finales de línea LF en todos los sistemas (el script de tools/ no corre con CRLF)
+* text=auto eol=lf
+
+*.bmp binary
+*.ico binary
+*.gb binary
