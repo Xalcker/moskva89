@@ -1,3 +1,8 @@
+/* Con -std=c99, getaddrinfo y gethostname (POSIX) quedan ocultos sin esto. */
+#ifndef _WIN32
+#define _POSIX_C_SOURCE 200112L
+#endif
+
 #include "net.h"
 
 #include "i18n.h"
