@@ -5,7 +5,7 @@
  * modo que el "azar" coincida.
  *
  * Uso:
- *   tetris_verify [rom.gb] [--frames N] [--seed S] [--mask HEX] [--key CUADRO:MASCARA ...]
+ *   moskva89_verify [rom.gb] [--frames N] [--seed S] [--mask HEX] [--key CUADRO:MASCARA ...]
  *                 [--poke CUADRO:DIR:VALOR ...]
  *
  * Sin --key, los controles son pseudoaleatorios (reproducibles con --seed).

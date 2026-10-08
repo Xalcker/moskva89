@@ -1,11 +1,11 @@
 # Compilación
 /build/
-/tetris
-/tetris.exe
-/tetris_verify
-/tetris_verify.exe
-/tetris_fuzz
-/tetris_fuzz.exe
+/moskva89
+/moskva89.exe
+/moskva89_verify
+/moskva89_verify.exe
+/moskva89_fuzz
+/moskva89_fuzz.exe
 
 # Datos del juego: nunca van al repositorio (son de la ROM de cada quien)
 *.gb

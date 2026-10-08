@@ -12,14 +12,14 @@ ifeq ($(OS),Windows_NT)
 # Es una aplicación de ventana (-mwindows); si se lanza desde una terminal,
 # main_sdl.c se engancha a ella para los mensajes de texto.
 SDL_LIBS := -static $(shell pkg-config --libs --static sdl2) -lws2_32
-BIN := tetris.exe
-VERIFY := tetris_verify.exe
-FUZZ := tetris_fuzz.exe
+BIN := moskva89.exe
+VERIFY := moskva89_verify.exe
+FUZZ := moskva89_fuzz.exe
 else
 SDL_LIBS := $(shell pkg-config --libs sdl2)
-BIN := tetris
-VERIFY := tetris_verify
-FUZZ := tetris_fuzz
+BIN := moskva89
+VERIFY := moskva89_verify
+FUZZ := moskva89_fuzz
 endif
 
 # El juego: no depende de SDL ni de la red
@@ -33,7 +33,7 @@ PLATFORM_OBJ := build/main_sdl.o build/net.o build/netplay.o build/settings.o \
                 build/ui_font.o build/ui_menu.o build/icon.o
 
 # Ícono del .exe en Windows: se genera con los datos del juego del usuario
-# (tetris --make-icon icon.ico) y no forma parte del repositorio. Si existe,
+# (moskva89 --make-icon icon.ico) y no forma parte del repositorio. Si existe,
 # se incrusta; si no, el .exe queda con el ícono genérico.
 ifeq ($(OS),Windows_NT)
 ifneq ($(wildcard icon.ico),)

@@ -1,4 +1,4 @@
-# Tetris (Game Boy) en C portable
+# Moskva 89
 
 Port a C99 de **Tetris (JUE) (V1.1)** para Game Boy, rutina por rutina, a partir del
 desensamblado de [kaspermeerts/tetris](https://github.com/kaspermeerts/tetris).
@@ -20,8 +20,8 @@ los gráficos, la música y los datos de tu propia ROM (validada por SHA-1) a la
 
 ```sh
 make
-./tetris "Tetris (JUE) (V1.1) [!].gb"    # solo la primera vez
-./tetris                                # las siguientes
+./moskva89 "Tetris (JUE) (V1.1) [!].gb"    # solo la primera vez
+./moskva89                                # las siguientes
 ```
 
 En la primera corrida también sirve copiar la ROM como `tetris.gb` junto al ejecutable. En
@@ -62,7 +62,7 @@ hasta el título y recorta esa zona. Así no hay arte del juego en el código.
   el Makefile lo incrusta si existe.
 
   ```sh
-  ./tetris --make-icon icon.ico
+  ./moskva89 --make-icon icon.ico
   make
   ```
 
@@ -98,7 +98,7 @@ La primera corrida extrae de la ROM solo lo que el port usa, en `assets/` junto 
 | `audio/` | El driver de sonido original y la música |
 
 `manifest.txt` lista cada archivo con su dirección y tamaño. Para volver a extraer:
-`tetris --extract ruta/a/la/rom.gb`. En red, ambos jugadores deben tener los mismos datos: si
+`moskva89 --extract ruta/a/la/rom.gb`. En red, ambos jugadores deben tener los mismos datos: si
 alguno editó sus assets, la conexión lo detecta y no arranca la partida.
 
 Mientras juega, el port avisa en la consola si llegara a leer un byte que no viene en los
@@ -113,7 +113,7 @@ el jugador 1 elige **2PLAYER** en el título y presiona Start.
 **En la misma ventana**, con dos pantallas lado a lado:
 
 ```sh
-./tetris --local2p
+./moskva89 --local2p
 ```
 
 | Game Boy | Jugador 1 | Jugador 2 |
@@ -129,8 +129,8 @@ Con dos controles conectados, el primero es del jugador 1 y el segundo del jugad
 **En red** (dos computadoras, o dos ventanas en la misma computadora):
 
 ```sh
-./tetris --host                 # jugador 1 (Mario); escucha en el puerto 5005
-./tetris --join 192.168.0.10    # jugador 2 (Luigi); la IP del anfitrión
+./moskva89 --host                 # jugador 1 (Mario); escucha en el puerto 5005
+./moskva89 --join 192.168.0.10    # jugador 2 (Luigi); la IP del anfitrión
 ```
 
 - **Dos ventanas en la misma PC:** usa `--join 127.0.0.1`. Cada ventana lee el teclado solo
@@ -206,13 +206,13 @@ Elegir 2PLAYER sin otra consola se comporta como en el hardware: el cursor regre
 
 ## Verificador
 
-`tetris_verify` corre la ROM original en una máquina de referencia (`src/refgb.c`, con el mismo
+`moskva89_verify` corre la ROM original en una máquina de referencia (`src/refgb.c`, con el mismo
 núcleo SM83) y el port en paralelo, con los mismos controles. Al inicio de cada vuelta del
 MainLoop compara VRAM, WRAM, OAM, HRAM y los registros de video y sonido, byte por byte, y se
 detiene en la primera diferencia indicando la dirección y la etiqueta del desensamblado.
 
 ```sh
-./tetris_verify tetris.gb --frames 50000 --seed 3 --key 300:08 --key 700:08
+./moskva89_verify tetris.gb --frames 50000 --seed 3 --key 300:08 --key 700:08
 ```
 
 | Opción | Qué hace |
@@ -229,7 +229,7 @@ Al terminar reporta cuántas vueltas fueron idénticas y qué estados del juego 
 
 En 2P, el momento exacto en que llega cada byte por el cable depende de cómo se alinean los
 relojes de las dos consolas. Ni en el hardware está fijo, así que comparar cuadro por cuadro no
-tiene sentido. `tetris_fuzz` verifica la lógica de otra forma: juega partidas de uno y dos
+tiene sentido. `moskva89_fuzz` verifica la lógica de otra forma: juega partidas de uno y dos
 jugadores con controles al azar y, antes de despachar cada estado, ejecuta ese estado dos veces
 desde la misma copia de las consolas: una con el port y otra con el código de la ROM en el núcleo
 SM83, sobre el mismo bus y el mismo cable. Después compara toda la memoria de ambas consolas. En
@@ -237,7 +237,7 @@ una de cada dos revisiones altera antes bytes relevantes (botones, banderas seri
 recibidos, victorias) para forzar ramas poco comunes.
 
 ```sh
-./tetris_fuzz tetris.gb --seeds 8 --frames 30000
+./moskva89_fuzz tetris.gb --seeds 8 --frames 30000
 ```
 
 Resultado actual: 1.4 millones de revisiones, 356 mil con mutaciones, y ninguna diferencia.
@@ -245,20 +245,20 @@ Resultado actual: 1.4 millones de revisiones, 356 mil con mutaciones, y ninguna 
 ### Verificar los assets
 
 Las dos herramientas aceptan `--assets DIR`: el port corre con la memoria armada desde los
-assets extraídos, mientras la referencia (o el código original, en `tetris_fuzz`) sigue
+assets extraídos, mientras la referencia (o el código original, en `moskva89_fuzz`) sigue
 corriendo desde la ROM. Si a los assets les faltara o les sobrara algo, aparece una diferencia
 o un aviso de lectura fuera de los assets.
 
 ```sh
-./tetris_verify tetris.gb --assets assets --frames 40000 --seed 3 --key 300:08 --key 700:08
-./tetris_fuzz tetris.gb --assets assets --seeds 3
+./moskva89_verify tetris.gb --assets assets --frames 40000 --seed 3 --key 300:08 --key 700:08
+./moskva89_fuzz tetris.gb --assets assets --seeds 3
 ```
 
 ### Pruebas sin ventana
 
 ```sh
-./tetris rom.gb --frames 600 --key 590:10 --dump cuadro.bmp --wav audio.wav
-./tetris rom.gb --local2p --frames 20000 --key 300:08 --key2 300:08 --key 600:10 \
+./moskva89 rom.gb --frames 600 --key 590:10 --dump cuadro.bmp --wav audio.wav
+./moskva89 rom.gb --local2p --frames 20000 --key 300:08 --key2 300:08 --key 600:10 \
          --key 620:08 --key 800:08 --key 900:08 --random 7 --from 950 --trace
 ```
 
@@ -286,3 +286,9 @@ Luego:
 ```sh
 tools/gensyms.sh ruta/a/tetris.sym > src/symbols.h
 ```
+
+## Licencia
+
+El código de este proyecto está bajo la [licencia MIT](LICENSE). Esa licencia cubre solo el
+código propio; lee [NOTICE.md](NOTICE.md) para lo que no cubre: la marca Tetris, el programa
+original de Game Boy y el desensamblado del que se partió.

@@ -7,15 +7,15 @@
  * (junto al ejecutable); después la ROM ya no hace falta.
  *
  * Uso:
- *   tetris [rom.gb]                      un jugador
- *   tetris --local2p                     dos jugadores en la misma ventana
- *   tetris --host [PUERTO]               en red: anfitrión (Mario)
- *   tetris --join EQUIPO[:PUERTO]        en red: invitado (Luigi)
- *   tetris --extract [rom.gb]            vuelve a extraer los assets
+ *   moskva89 [rom.gb]                      un jugador
+ *   moskva89 --local2p                     dos jugadores en la misma ventana
+ *   moskva89 --host [PUERTO]               en red: anfitrión (Mario)
+ *   moskva89 --join EQUIPO[:PUERTO]        en red: invitado (Luigi)
+ *   moskva89 --extract [rom.gb]            vuelve a extraer los assets
  *     --assets DIR   carpeta de assets      --delay N   retraso de red
  *
  * Pruebas sin ventana:
- *   tetris --frames N [--dump salida.bmp] [--wav salida.wav]
+ *   moskva89 --frames N [--dump salida.bmp] [--wav salida.wav]
  *          [--key CUADRO:MASCARA ...] [--local2p [--key2 CUADRO:MASCARA ...]
  *          [--random SEMILLA [--from CUADRO]] [--trace]]
  */

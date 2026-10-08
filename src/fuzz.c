@@ -11,7 +11,7 @@
  * frecuentes, a veces se alteran al azar bytes de HRAM relevantes (botones,
  * banderas seriales, bytes recibidos, victorias...) antes de las dos corridas.
  *
- * Uso: tetris_fuzz [rom.gb] [--seeds N] [--frames N] [--assets DIR]
+ * Uso: moskva89_fuzz [rom.gb] [--seeds N] [--frames N] [--assets DIR]
  * Con --assets, el port usa los assets extraídos y la ROM original se ejecuta
  * desde la ROM.
  */
