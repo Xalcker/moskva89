@@ -228,37 +228,51 @@ static u8 *read_bmp(const char *path, int *w, int *h)
 
     u32 offset = get32(file + 10);
     u32 header = get32(file + 14);
+    int32_t height32 = (int32_t)get32(file + 22);
     int width = (int)get32(file + 18);
-    int height = (int)(int32_t)get32(file + 22);
     int bpp = (int)get16(file + 28);
     u32 compression = get32(file + 30);
-    int top_down = height < 0;
-    if (top_down) height = -height;
+    int top_down = height32 < 0;
+    /* -INT32_MIN no cabe en int; ese valor no es una altura válida */
+    if (height32 == -2147483647 - 1) height32 = 0;
+    int height = top_down ? -height32 : height32;
 
-    if (compression != 0 || (bpp != 8 && bpp != 24 && bpp != 32) || width <= 0 || height <= 0) {
+    /* El encabezado DIB debe caber en el archivo y llegar hasta el campo de
+     * colores (offset 46), o la paleta se leería fuera del búfer. */
+    if (compression != 0 || (bpp != 8 && bpp != 24 && bpp != 32) ||
+        width <= 0 || height <= 0 || header < 40 || (long long)header > size - 14) {
         free(file);
         snprintf(error_text, sizeof error_text,
                  tr(T_AS_BMP_KIND_FMT), path);
         return NULL;
     }
 
-    int stride = ((width * bpp + 31) / 32) * 4;
-    if ((long)offset + (long)stride * height > size) {
+    /* Calculado en 64 bits: width * bpp puede desbordar un int */
+    long long stride64 = (((long long)width * bpp + 31) / 32) * 4;
+    long long pixels64 = (long long)width * height;
+    if (stride64 > size || height > size / stride64 ||
+        (long long)offset + stride64 * height > size || pixels64 > 0x7fffffffLL) {
         free(file);
         snprintf(error_text, sizeof error_text, tr(T_AS_BMP_SHORT_FMT), path);
         return NULL;
     }
+    int stride = (int)stride64;
 
     u8 lut[256];
     if (bpp == 8) {
         u32 colors = get32(file + 46);
-        if (!colors) colors = 256;
+        if (!colors || colors > 256) colors = 256;
+        if ((long long)14 + header + (long long)colors * 4 > size) {
+            free(file);
+            snprintf(error_text, sizeof error_text, tr(T_AS_BMP_SHORT_FMT), path);
+            return NULL;
+        }
         const u8 *pal = file + 14 + header;
         for (u32 i = 0; i < 256; i++)
             lut[i] = i < colors ? shade_of(pal[i * 4 + 2], pal[i * 4 + 1], pal[i * 4]) : 0;
     }
 
-    u8 *out = malloc((size_t)(width * height));
+    u8 *out = malloc((size_t)pixels64);
     for (int y = 0; y < height; y++) {
         const u8 *row = file + offset + (size_t)stride * (size_t)(top_down ? y : height - 1 - y);
         for (int x = 0; x < width; x++) {
